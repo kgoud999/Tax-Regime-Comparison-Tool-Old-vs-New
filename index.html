@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Income Tax Calculator (FY 2024-25)</title>
+    <style>
+        :root {
+            --primary-color: #1a5f7a;
+            --secondary-color: #f0f8ff;
+            --border-color: #d1e0e0;
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --header-bg: #e6f2f2;
+            --success-color: #2a9d8f;
+            --error-color: #d9534f;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            text-align: center;
+            color: #5a7a7a;
+            margin-bottom: 2.5rem;
+        }
+
+        #tax-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            background-color: #fafdfd; /* Added background color for the group */
+        }
+
+        legend {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            padding: 0 0.5rem;
+            margin-left: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1.2rem;
+        }
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+ 
+        .form-group input, .form-group select {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            width: 100%;
+            background-color: var(--bg-color);
+        }
+ 
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 95, 122, 0.15);
+        }
+
+        .calculate-btn-container {
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+        #calculate-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 2.5rem;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        #calculate-btn:hover {
+            background-color: #248a7d;
+            transform: translateY(-2px);
+        }
+
+        #results-container {
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        #results-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .results-table th, .results-table td {
+            border: 1px solid var(--border-color);
+            padding: 0.9rem;
+            text-align: right;
+        }
+
+        .results-table th {
+            background-color: var(--header-bg);
+            font-weight: 600;
+        }
+
+        .results-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .total-tax-row td {
+            font-weight: bold;
+            color: var(--success-color);
+            font-size: 1.2rem;
+            background-color: #f0fffb;
+        }
+        
+        .beneficial-summary {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1rem 1.5rem;
+            background-color: #e8f5e9;
+            border: 1px solid var(--success-color);
+            border-left-width: 5px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1b5e20;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .beneficial-cell {
+            background-color: #d4edda !important;
+            color: #155724 !important;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            text-align: center;
+            margin: 1rem 0;
+            font-weight: 500;
+            display: none;
+        }
+
+        .explanation {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: var(--header-bg);
+            border-left: 5px solid var(--primary-color);
+            border-radius: 5px;
+        }
+
+        .explanation h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .explanation ul {
+            padding-left: 20px;
+            list-style-type: '✔ ';
+        }
+        .explanation li {
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 992px) {
+            #tax-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            header h1 { font-size: 1.5rem; }
+            .results-table th, .results-table td { padding: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Indian Income Tax Calculator</h1>
+            <p>For Financial Year 2024-25 (Assessment Year 2025-26)</p>
+        </header>
+
+        <form id="tax-form" onsubmit="return false;">
+            <fieldset>
+                <legend>Income & Personal Details</legend>
+                <div class="form-group">
+                    <label for="age-group">Taxpayer Age Group (for Old Regime)</label>
+                    <select id="age-group">
+                        <option value="regular">Below 60 years</option>
+                        <option value="senior">60 to 80 years (Senior Citizen)</option>
+                        <option value="super-senior">Above 80 years (Super Senior Citizen)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="salary">Income from Salary (before deductions)</label>
+                    <input type="number" id="salary" placeholder="e.g., 800000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="house-property">Income / Loss from House Property</label>
+                    <input type="number" id="house-property" placeholder="e.g., -150000 for loss">
+                </div>
+                <div class="form-group">
+                    <label for="capital-gains">Income from Capital Gains</label>
+                    <input type="number" id="capital-gains" placeholder="e.g., 50000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="other-sources">Income from Other Sources</label>
+                    <input type="number" id="other-sources" placeholder="e.g., 25000" min="0">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Deductions (Primarily for Old Regime)</legend>
+                <div class="form-group">
+                    <label for="hra">HRA Exemption (House Rent Allowance)</label>
+                    <input type="number" id="hra" placeholder="Enter exempted amount" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="lta">LTA Exemption (Leave Travel Allowance)</label>
+                    <input type="number" id="lta" placeholder="Enter exempted amount" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="sec80c">Section 80C (PPF, ELSS, etc.)</label>
+                    <input type="number" id="sec80c" placeholder="Max ₹1,50,000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="sec80d">Section 80D (Health Insurance)</label>
+                    <input type="number" id="sec80d" placeholder="e.g., 25000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="sec80ccd">Section 80CCD(1B) (NPS)</label>
+                    <input type="number" id="sec80ccd" placeholder="Max ₹50,000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="sec24b">Section 24(b) (Home Loan Interest)</label>
+                    <input type="number" id="sec24b" placeholder="Max ₹2,00,000" min="0">
+                </div>
+            </fieldset>
+
+            <div class="calculate-btn-container">
+                <button type="button" id="calculate-btn">Calculate Tax</button>
+            </div>
+        </form>
+
+        <div id="error-message" class="error-message"></div>
+
+        <div id="results-container">
+            <h2>Tax Calculation Summary</h2>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Particulars</th>
+                        <th>Old Regime (₹)</th>
+                        <th>New Regime (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Gross Total Income</td>
+                        <td id="gross-income-old">0</td>
+                        <td id="gross-income-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Less: Total Deductions</td>
+                        <td id="deductions-old">0</td>
+                        <td id="deductions-new">0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Net Taxable Income</strong></td>
+                        <td id="taxable-income-old"><strong>0</strong></td>
+                        <td id="taxable-income-new"><strong>0</strong></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="background-color: var(--header-bg); font-weight: 600;">Tax Computation</td>
+                    </tr>
+                    <tr>
+                        <td>Income Tax</td>
+                        <td id="tax-old">0</td>
+                        <td id="tax-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Less: Rebate u/s 87A</td>
+                        <td id="rebate-old">0</td>
+                        <td id="rebate-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Tax After Rebate</td>
+                        <td id="tax-after-rebate-old">0</td>
+                        <td id="tax-after-rebate-new">0</td>
+                    </tr>
+                     <tr>
+                        <td>Add: Surcharge</td>
+                        <td id="surcharge-old">0</td>
+                        <td id="surcharge-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Less: Marginal Relief</td>
+                        <td id="marginal-relief-old">0</td>
+                        <td id="marginal-relief-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Add: Health & Education Cess (4%)</td>
+                        <td id="cess-old">0</td>
+                        <td id="cess-new">0</td>
+                    </tr>
+                    <tr class="total-tax-row">
+                        <td>Total Tax Payable</td>
+                        <td id="total-tax-old">0</td>
+                        <td id="total-tax-new">0</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div id="beneficial-regime-summary" class="beneficial-summary"></div>
+        </div>
+
+        <div class="explanation">
+            <h3>Key Differences: Old vs. New Tax Regime (FY 2024-25)</h3>
+            <ul>
+                <li><strong>Old Regime:</strong> Allows you to claim various deductions and exemptions. This reduces your taxable income but generally has higher tax rates.</li>
+                <li><strong>New Regime (Default):</strong> Offers lower tax rates but you must forgo most deductions. For FY 2024-25, a Standard Deduction of ₹50,000 from salary is allowed. A tax rebate makes income up to ₹7,00,000 effectively tax-free.</li>
+                <li><strong>Surcharge:</strong> The highest surcharge rate on income above ₹5 crore is 37% in the Old Regime but is capped at 25% in the New Regime.</li>
+                <li><strong>HRA (House Rent Allowance):</strong> If you live in a rented house, you can claim exemption on HRA received from your employer. This is available only in the Old Regime. You should enter the final exempted amount, which is the minimum of three components calculated as per tax rules.</li>
+                <li><strong>LTA (Leave Travel Allowance):</strong> You can claim an exemption for travel expenses incurred for a vacation within India. This is typically allowed for two journeys in a block of four years and is available only in the Old Regime.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const calculateBtn = document.getElementById('calculate-btn');
+            calculateBtn.addEventListener('click', calculateAndDisplayTaxes);
+        });
+
+        function getInputs() {
+            const getVal = id => parseFloat(document.getElementById(id).value) || 0;
+            return {
+                ageGroup: document.getElementById('age-group').value,
+                salary: getVal('salary'),
+                houseProperty: getVal('house-property'),
+                capitalGains: getVal('capital-gains'),
+                otherSources: getVal('other-sources'),
+                hra: getVal('hra'),
+                lta: getVal('lta'),
+                sec80c: getVal('sec80c'),
+                sec80d: getVal('sec80d'),
+                sec80ccd: getVal('sec80ccd'),
+                sec24b: getVal('sec24b'),
+            };
+        }
+
+        function calculateAndDisplayTaxes() {
+            const inputs = getInputs();
+            const errorEl = document.getElementById('error-message');
+            const resultsEl = document.getElementById('results-container');
+
+            const grossTotalIncome = inputs.salary + inputs.houseProperty + inputs.capitalGains + inputs.otherSources;
+
+            if (grossTotalIncome <= 0 && inputs.salary <= 0) {
+                errorEl.textContent = 'Please enter a valid income from salary or other sources.';
+                errorEl.style.display = 'block';
+                resultsEl.style.display = 'none';
+                return;
+            }
+            errorEl.style.display = 'none';
+
+            // --- Calculate for both regimes ---
+            const oldRegimeResult = calculateTaxForRegime('old', inputs, grossTotalIncome);
+            const newRegimeResult = calculateTaxForRegime('new', inputs, grossTotalIncome);
+
+            // --- Display results ---
+            displayResults('old', oldRegimeResult, grossTotalIncome);
+            displayResults('new', newRegimeResult, grossTotalIncome);
+
+            // --- Display beneficial regime summary ---
+            displayBeneficialSummary(oldRegimeResult.totalTax, newRegimeResult.totalTax);
+
+            resultsEl.style.display = 'block';
+            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function calculateTaxForRegime(regime, inputs, grossTotalIncome) {
+            let totalDeductions = 0;
+            const standardDeduction = (inputs.salary > 0) ? 50000 : 0;
+
+            if (regime === 'old') {
+                const ded80c = Math.min(inputs.sec80c, 150000);
+                const ded80ccd = Math.min(inputs.sec80ccd, 50000);
+                const ded24b = Math.min(inputs.sec24b, 200000);
+                // Note: 80D limit depends on age, this is a simplified placeholder.
+                // A more detailed calculator would ask for ages of family members.
+                const ded80d = inputs.sec80d; 
+                totalDeductions = standardDeduction + inputs.hra + inputs.lta + ded80c + ded80d + ded80ccd + ded24b;
+            } else { // New Regime
+                totalDeductions = standardDeduction;
+            }
+
+            const taxableIncome = Math.max(0, grossTotalIncome - totalDeductions);
+            
+            return {
+                ...calculateTax(taxableIncome, regime, inputs.ageGroup),
+                totalDeductions,
+                taxableIncome
+            };
+        }
+
+        function calculateSlabTax(income, regime, ageGroup) {
+            let tax = 0;
+            if (regime === 'old') {
+                let exemptionLimit = 250000;
+                if (ageGroup === 'senior') exemptionLimit = 300000;
+                if (ageGroup === 'super-senior') exemptionLimit = 500000;
+
+                if (income > 1000000) tax += (income - 1000000) * 0.30;
+                if (income > 500000) tax += (Math.min(income, 1000000) - 500000) * 0.20;
+                if (income > exemptionLimit) tax += (Math.min(income, 500000) - exemptionLimit) * 0.05;
+
+            } else { // New Regime (FY 2024-25)
+                if (income > 1500000) tax = 150000 + (income - 1500000) * 0.30;
+                else if (income > 1200000) tax = 90000 + (income - 1200000) * 0.20;
+                else if (income > 900000) tax = 45000 + (income - 900000) * 0.15;
+                else if (income > 600000) tax = 15000 + (income - 600000) * 0.10;
+                else if (income > 300000) tax = (income - 300000) * 0.05;
+            }
+            return tax;
+        }
+
+        function calculateTax(income, regime, ageGroup) {
+            const incomeTax = calculateSlabTax(income, regime, ageGroup);
+            let rebate = 0;
+
+            if (regime === 'old' && income <= 500000) {
+                rebate = Math.min(incomeTax, 12500);
+            } else if (regime === 'new' && income <= 700000) {
+                rebate = Math.min(incomeTax, 25000);
+            }
+
+            const taxAfterRebate = Math.max(0, incomeTax - rebate);
+
+            // Surcharge and Marginal Relief Calculation
+            let surcharge = 0;
+            let marginalRelief = 0;
+            const surchargeSlabs = [
+                { limit: 5000000, rate: 0.10 },
+                { limit: 10000000, rate: 0.15 },
+                { limit: 20000000, rate: 0.25 },
+                { limit: 50000000, rate: regime === 'old' ? 0.37 : 0.25 }
+            ];
+
+            let applicableSlab = null;
+            let prevSlabRate = 0;
+            for (let i = 0; i < surchargeSlabs.length; i++) {
+                if (income > surchargeSlabs[i].limit) {
+                    applicableSlab = surchargeSlabs[i];
+                    if (i > 0) {
+                        prevSlabRate = surchargeSlabs[i-1].rate;
+                    }
+                } else {
+                    break;
+                }
+            }
+
+            if (applicableSlab) {
+                surcharge = taxAfterRebate * applicableSlab.rate;
+                
+                // Calculate tax on the boundary income for marginal relief
+                const taxOnBoundary = calculateSlabTax(applicableSlab.limit, regime, ageGroup);
+                const taxPayableOnBoundary = taxOnBoundary + (taxOnBoundary * prevSlabRate);
+                
+                const increaseInIncome = income - applicableSlab.limit;
+                const increaseInTax = (taxAfterRebate + surcharge) - taxPayableOnBoundary;
+
+                if (increaseInTax > increaseInIncome) {
+                    marginalRelief = increaseInTax - increaseInIncome;
+                }
+            }
+
+            const taxBeforeCess = taxAfterRebate + surcharge - marginalRelief;
+            const cess = taxBeforeCess * 0.04;
+            const totalTax = taxBeforeCess + cess;
+
+            return {
+                incomeTax,
+                rebate,
+                taxAfterRebate,
+                surcharge,
+                marginalRelief,
+                cess,
+                totalTax: Math.round(totalTax)
+            };
+        }
+
+        function displayResults(regime, result, grossIncome) {
+            const format = val => val.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+            document.getElementById(`gross-income-${regime}`).textContent = format(grossIncome);
+            document.getElementById(`deductions-${regime}`).textContent = `- ${format(result.totalDeductions)}`;
+            document.getElementById(`taxable-income-${regime}`).textContent = format(result.taxableIncome);
+            document.getElementById(`tax-${regime}`).textContent = format(result.incomeTax);
+            document.getElementById(`rebate-${regime}`).textContent = `- ${format(result.rebate)}`;
+            document.getElementById(`tax-after-rebate-${regime}`).textContent = format(result.taxAfterRebate);
+            document.getElementById(`surcharge-${regime}`).textContent = `+ ${format(result.surcharge)}`;
+            document.getElementById(`marginal-relief-${regime}`).textContent = `- ${format(result.marginalRelief)}`;
+            document.getElementById(`cess-${regime}`).textContent = `+ ${format(result.cess)}`;
+            document.getElementById(`total-tax-${regime}`).textContent = format(result.totalTax);
+        }
+
+        function displayBeneficialSummary(oldTax, newTax) {
+            const summaryEl = document.getElementById('beneficial-regime-summary');
+            const oldTaxCell = document.getElementById('total-tax-old');
+            const newTaxCell = document.getElementById('total-tax-new');
+            
+            // Reset highlights and hide summary
+            oldTaxCell.classList.remove('beneficial-cell');
+            newTaxCell.classList.remove('beneficial-cell');
+            summaryEl.style.display = 'none';
+
+            const format = val => val.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            let summaryMessage = '';
+
+            if (newTax < oldTax) {
+                const savings = oldTax - newTax;
+                summaryMessage = `The <strong>New Regime</strong> is more beneficial, saving you <strong>₹ ${format(savings)}</strong>.`;
+                newTaxCell.classList.add('beneficial-cell');
+            } else if (oldTax < newTax) {
+                const savings = newTax - oldTax;
+                summaryMessage = `The <strong>Old Regime</strong> is more beneficial, saving you <strong>₹ ${format(savings)}</strong>.`;
+                oldTaxCell.classList.add('beneficial-cell');
+            } else {
+                summaryMessage = `Both regimes result in the same tax amount.`;
+            }
+
+            summaryEl.innerHTML = summaryMessage;
+            summaryEl.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
